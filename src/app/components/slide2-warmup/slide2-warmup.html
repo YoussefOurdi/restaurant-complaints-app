@@ -1,0 +1,239 @@
+<div class="slide2-container">
+  <!-- Left: Practice + Correct Answers -->
+  <section class="left-panel">
+    <div class="header-text">
+      <h2 class="practice-title">practice.1</h2>
+      <h3 class="activity-title">Warm-Up Revision Activity</h3>
+      <h4 class="topic-title">Neighbour Complaints:</h4>
+      <ul class="instruction-list">
+        <li>Match the Complaints with the Responses:</li>
+      </ul>
+    </div>
+
+    <div class="answers-card">
+      <div class="answers-header">
+        <span>Correct Answers</span>
+        <span class="score-badge">✓ {{ score() }}</span>
+      </div>
+
+      <div class="answers-grid">
+        @for (row of correctAnswersGrid; track row.tenant) {
+          <div class="pair-row">
+            <div class="tenant-box" [style.background]="row.color">
+              <span>{{ row.tenant }}</span>
+              <span class="check-icon">✓</span>
+            </div>
+            <div class="neighbour-text">{{ row.neighbour }}</div>
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Right: Interactive Matching Game -->
+  <aside class="right-panel">
+    <div class="game-frame">
+      <div class="game-top">
+        <span class="timer">{{ formattedTime }}</span>
+        <span class="game-score">✓ {{ score() }}</span>
+      </div>
+
+      <div class="game-board">
+        <!-- Bank -->
+        <div
+          class="bank-column"
+          (dragover)="onDragOver($event)"
+          (drop)="onDropBank()"
+        >
+          @for (item of bank(); track item.id) {
+            <div
+              class="bank-card"
+              [style.background]="item.color"
+              draggable="true"
+              (dragstart)="onDragStart(item)"
+            >
+              {{ item.tenant }}
+            </div>
+          }
+        </div>
+
+        <!-- Slots + Responses -->
+        <div class="slots-column">
+          @for (pair of pairs; track pair.id; let i = $index) {
+            <div class="slot-row">
+              <div
+                class="drop-slot"
+                [class.wrong-anim]="results()[i] === 'wrong'"
+                [class.correct-slot]="results()[i] === 'correct'"
+                (dragover)="onDragOver($event)"
+                (drop)="onDropSlot(i)"
+              >
+                @if (placements()[i]; as placed) {
+                  <div
+                    class="placed-card"
+                    [style.background]="results()[i] === 'wrong' ? '#555' : placed.color"
+                    draggable="true"
+                    (dragstart)="onDragStart(placed)"
+                  >
+                    <span>{{ placed.tenant }}</span>
+                    @if (results()[i] === 'wrong') {
+                      <span class="x-badge">✕</span>
+                    } @else if (results()[i] === 'correct') {
+                      <span class="check-badge">✓</span>
+                    }
+                  </div>
+                }
+              </div>
+
+              <div class="response-text">{{ pair.neighbour }}</div>
+            </div>
+          }
+        </div>
+      </div>
+
+      <div class="game-footer">
+        <button class="icon-btn" (click)="togglePause()" title="Pause/Resume">
+          {{ isPaused() ? '▶' : '❚❚' }}
+        </button>
+
+        <button
+          class="submit-btn"
+          [disabled]="isSubmitted() || isGrading()"
+          (click)="submitAnswers()"
+        >
+          {{ isGrading() ? 'Checking...' : 'Submit Answers' }}
+        </button>
+      </div>
+
+      @if (showCompleteModal()) {
+        <div class="modal-overlay">
+          @if (modalView() === 'complete') {
+            <div class="modal-box">
+              <div class="modal-title">GAME COMPLETE</div>
+              <div class="stats">
+                <div>
+                  <div class="label">Score</div>
+                  <div class="value">{{ score() }}<span>/6</span></div>
+                </div>
+                <div>
+                  <div class="label">Time</div>
+                  <div class="value">{{ formattedTime }}s</div>
+                </div>
+              </div>
+              <button class="modal-btn" (click)="openLeaderboard()">Leaderboard</button>
+              <button class="modal-btn" (click)="openMyAnswers()">Show answers</button>
+              <button class="modal-btn" (click)="startAgain()">Start again</button>
+            </div>
+          }
+
+          @if (modalView() === 'leaderboard') {
+            <div class="sheet-modal">
+              <div class="sheet-header">
+                <span>Leaderboard</span>
+                <span class="sheet-score">✓ {{ score() }}</span>
+              </div>
+
+              <div class="leaderboard-list">
+                @for (entry of leaderboardEntries; track entry.rank; let idx = $index) {
+                  <div
+                    class="leaderboard-row"
+                    [class.is-visible]="idx < visibleLeaderboardCount()"
+                  >
+                    <span class="rank-badge" [style.background]="entry.color">
+                      {{ entry.rank }}
+                    </span>
+                    <span class="player-name">{{ entry.name }}</span>
+                    @if (entry.score !== null) {
+                      <span class="player-score">{{ entry.score }}</span>
+                      <span class="player-time">{{ entry.time }}</span>
+                    }
+                  </div>
+                }
+              </div>
+
+              <div class="sheet-footer">
+                <button class="icon-btn" (click)="togglePause()">
+                  {{ isPaused() ? '▶' : '❚❚' }}
+                </button>
+                <button class="sheet-btn" (click)="backToComplete()">Back</button>
+              </div>
+            </div>
+          }
+
+          @if (modalView() === 'my-answers') {
+            <div class="sheet-modal">
+              <div class="sheet-header">
+                <span>My Answers</span>
+                <span class="sheet-score">✓ {{ score() }}</span>
+              </div>
+
+              <div class="answers-sheet-grid">
+                @for (pair of pairs; track pair.id; let i = $index) {
+                  <div class="sheet-pair">
+                    <div
+                      class="sheet-slot"
+                      [class.is-wrong]="results()[i] === 'wrong'"
+                      [class.is-empty]="!placements()[i]"
+                      [style.background]="
+                        placements()[i]
+                          ? (results()[i] === 'wrong' ? '#6c7073' : placements()[i].color)
+                          : '#fff'
+                      "
+                    >
+                      @if (placements()[i]; as placed) {
+                        <span>{{ placed.tenant }}</span>
+                        @if (results()[i] === 'wrong') {
+                          <span class="sheet-x">✕</span>
+                        } @else if (results()[i] === 'correct') {
+                          <span class="sheet-check">✓</span>
+                        }
+                      }
+                    </div>
+                    <div class="sheet-response">{{ pair.neighbour }}</div>
+                  </div>
+                }
+              </div>
+
+              <div class="sheet-footer">
+                <button class="icon-btn" (click)="togglePause()">
+                  {{ isPaused() ? '▶' : '❚❚' }}
+                </button>
+                <button class="sheet-btn" (click)="openCorrectAnswers()">Correct Answers</button>
+                <button class="sheet-btn" (click)="backToComplete()">Back</button>
+              </div>
+            </div>
+          }
+
+          @if (modalView() === 'correct-answers') {
+            <div class="sheet-modal">
+              <div class="sheet-header">
+                <span>Correct Answers</span>
+                <span class="sheet-score">✓ {{ score() }}</span>
+              </div>
+
+              <div class="answers-sheet-grid">
+                @for (pair of pairs; track pair.id) {
+                  <div class="sheet-pair">
+                    <div class="sheet-slot is-correct" [style.background]="pair.color">
+                      <span>{{ pair.tenant }}</span>
+                      <span class="sheet-check">✓</span>
+                    </div>
+                    <div class="sheet-response">{{ pair.neighbour }}</div>
+                  </div>
+                }
+              </div>
+
+              <div class="sheet-footer">
+                <button class="icon-btn" (click)="togglePause()">
+                  {{ isPaused() ? '▶' : '❚❚' }}
+                </button>
+                <button class="sheet-btn" (click)="openMyAnswers()">My Answers</button>
+                <button class="sheet-btn" (click)="backToComplete()">Back</button>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </aside>
+</div>
