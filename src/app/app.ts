@@ -1,12 +1,14 @@
 import { Component, signal } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { Slide1Intro } from './components/slide1-intro/slide1-intro';
 
 @Component({
-  imports: [RouterOutlet],
+  imports: [Slide1Intro],
   selector: 'app-root',
   styleUrl: './app.scss',
   templateUrl: './app.html',
 })
 export class App {
-  protected readonly title = signal('restaurant-complaints-app');
+
+ 
+
 }

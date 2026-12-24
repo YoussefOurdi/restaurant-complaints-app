@@ -1,0 +1,89 @@
+$dark-green: #143d29;
+$bg-white: #ffffff;
+
+.slide-container {
+  display: flex;
+  width: 100%;
+  min-height: 100vh;
+  background-color: $bg-white;
+  color: $dark-green;
+  font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  overflow: hidden;
+}
+
+.side-bar {
+  width: 16%;
+  min-width: 140px;
+  background-color: $dark-green;
+}
+
+.content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 2.5rem 5rem;
+  position: relative;
+}
+
+.top-header {
+  text-align: center;
+  margin-top: 0.5rem;
+
+  .level {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin: 0 0 0.3rem 0;
+  }
+
+  .unit {
+    font-size: 1.65rem;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    margin: 0;
+  }
+}
+
+.main-title-section {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-left: 4%;
+  margin-bottom: 4rem;
+
+  .lesson-label {
+    font-size: 1.5rem;
+    font-weight: 400;
+    letter-spacing: 1px;
+    margin-bottom: 1.5rem;
+  }
+
+  .main-title {
+    font-size: clamp(3.5rem, 8vw, 6.5rem);
+    font-weight: 300;
+    line-height: 1.05;
+    margin: 0;
+    letter-spacing: -1px;
+  }
+}
+
+@media (max-width: 768px) {
+  .side-bar {
+    width: 10%;
+    min-width: 30px;
+  }
+
+  .content {
+    padding: 2rem;
+  }
+
+  .top-header {
+    .level { font-size: 1.1rem; }
+    .unit { font-size: 1.2rem; }
+  }
+
+  .main-title-section {
+    padding-left: 0;
+    .lesson-label { font-size: 1.2rem; }
+  }
+}
