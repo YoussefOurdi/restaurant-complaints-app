@@ -1,0 +1,133 @@
+<section class="slide4-container">
+  <div class="quiz-sheet">
+    <div class="developer-note">
+      (Developer note: make sure these questions are played during video)
+    </div>
+
+    @for (q of mcqQuestions; track q.id) {
+      <article
+        class="question-block"
+        [class.is-active]="activeQuestionId() === q.id"
+      >
+        <h3 class="question-title">{{ q.id }}. {{ q.question }}</h3>
+
+        <ul class="options-list">
+          @for (opt of q.options; track opt.key) {
+            <li>
+              <button
+                type="button"
+                class="option-btn"
+                [disabled]="submitted()"
+                [class.selected]="mcqAnswers()[q.id] === opt.key"
+                [class.correct]="submitted() && opt.key === q.answer"
+                [class.wrong]="
+                  submitted() &&
+                  mcqAnswers()[q.id] === opt.key &&
+                  opt.key !== q.answer
+                "
+                (click)="selectMcq(q.id, opt.key)"
+              >
+                {{ opt.key }}) {{ opt.label }}
+              </button>
+            </li>
+          }
+        </ul>
+
+        @if (showAnswers()) {
+          <div class="answer-key">
+            Answer: {{ q.answer }})
+            @for (opt of q.options; track opt.key) {
+              @if (opt.key === q.answer) {
+                <span>{{ opt.label }}</span>
+              }
+            }
+          </div>
+        }
+      </article>
+    }
+
+    <h3 class="section-heading">Complete the Sentences</h3>
+
+    @for (q of fillQuestions; track q.id) {
+      <article
+        class="question-block"
+        [class.is-active]="activeQuestionId() === q.id"
+      >
+        <div class="fill-line">
+          <span>{{ q.id }}. {{ q.prefix }}</span>
+          <input
+            type="text"
+            class="fill-input"
+            [class.is-correct]="submitted() && isFillCorrect(q)"
+            [class.is-wrong]="submitted() && !isFillCorrect(q)"
+            [value]="fillAnswers()[q.id] ?? ''"
+            [disabled]="submitted()"
+            (input)="updateFill(q.id, $any($event.target).value)"
+            placeholder="_____"
+          />
+          <span>{{ q.suffix }}</span>
+        </div>
+
+        @if (showAnswers()) {
+          <div class="answer-key">Answer: {{ q.answer }}</div>
+        }
+      </article>
+    }
+
+    <h3 class="section-heading">True or False</h3>
+
+    @for (q of tfQuestions; track q.id) {
+      <article
+        class="question-block"
+        [class.is-active]="activeQuestionId() === q.id"
+      >
+        <p class="question-title">{{ q.id }}. {{ q.statement }}</p>
+
+        <div class="tf-actions">
+          <button
+            type="button"
+            class="tf-btn"
+            [disabled]="submitted()"
+            [class.selected]="tfAnswers()[q.id] === true"
+            [class.correct]="submitted() && q.answer === true"
+            [class.wrong]="submitted() && tfAnswers()[q.id] === true && !q.answer"
+            (click)="selectTf(q.id, true)"
+          >
+            True
+          </button>
+          <button
+            type="button"
+            class="tf-btn"
+            [disabled]="submitted()"
+            [class.selected]="tfAnswers()[q.id] === false"
+            [class.correct]="submitted() && q.answer === false"
+            [class.wrong]="submitted() && tfAnswers()[q.id] === false && q.answer"
+            (click)="selectTf(q.id, false)"
+          >
+            False
+          </button>
+        </div>
+
+        @if (showAnswers()) {
+          <div class="answer-key">Answer: {{ q.answer ? 'True' : 'False' }}</div>
+        }
+      </article>
+    }
+
+    <footer class="quiz-footer">
+      <button type="button" class="primary-btn" (click)="submitQuiz()">
+        Check Answers
+      </button>
+      <button type="button" class="secondary-btn" (click)="toggleAnswers()">
+        {{ showAnswers() ? 'Hide Answers' : 'Show Answers' }}
+      </button>
+      <button type="button" class="secondary-btn" (click)="resetQuiz()">
+        Reset
+      </button>
+
+      @if (submitted()) {
+        <span class="score-badge">Score: {{ score }} / {{ totalQuestions }}</span>
+      }
+    </footer>
+  </div>
+</section>
