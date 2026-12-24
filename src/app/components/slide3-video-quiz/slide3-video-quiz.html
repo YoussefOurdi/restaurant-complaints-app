@@ -1,0 +1,83 @@
+<section class="slide3-container">
+  <header class="slide3-header">
+    <h2 class="prompt-title">Let’s watch this video &amp; do the quiz :</h2>
+  </header>
+
+  <div class="slide3-content">
+    <div class="dialogue-column">
+      <ul class="dialogue-list">
+        @for (line of dialogue; track $index) {
+          <li>
+            <strong>{{ line.speaker }}:</strong> {{ line.text }}
+          </li>
+        }
+      </ul>
+    </div>
+
+    <div class="media-column">
+      <h3 class="media-title">Restaurant Complaints</h3>
+
+      <div class="video-card">
+        <iframe
+          class="video-frame"
+          [src]="youtubeEmbedUrl"
+          title="Complaining at a Restaurant - Lingbird"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowfullscreen
+        ></iframe>
+
+        <div class="video-actions">
+          <button type="button" class="audio-btn" (click)="toggleEnglishNarration()">
+            {{ isSpeaking() ? 'Stop EN Audio' : 'Play EN Audio' }}
+          </button>
+          <button type="button" class="quiz-btn" (click)="showQuiz.set(!showQuiz())">
+            {{ showQuiz() ? 'Hide Quiz' : 'Start Quiz' }}
+          </button>
+        </div>
+      </div>
+
+      @if (showQuiz()) {
+        <div class="quiz-panel">
+          @for (q of quizQuestions; track q.id) {
+            <div class="question-block">
+              <p class="question-text">{{ q.id }}. {{ q.question }}</p>
+              <div class="options-list">
+                @for (opt of q.options; track $index; let i = $index) {
+                  <button
+                    type="button"
+                    class="option-btn"
+                    [class.selected]="selectedAnswers()[q.id] === i"
+                    [class.correct]="submitted() && i === q.correctIndex"
+                    [class.wrong]="
+                      submitted() &&
+                      selectedAnswers()[q.id] === i &&
+                      i !== q.correctIndex
+                    "
+                    (click)="selectOption(q.id, i)"
+                  >
+                    {{ opt }}
+                  </button>
+                }
+              </div>
+            </div>
+          }
+
+          <div class="quiz-footer">
+            @if (!submitted()) {
+              <button type="button" class="submit-btn" (click)="submitQuiz()">
+                Submit Quiz
+              </button>
+            } @else {
+              <span class="score-text">
+                Score: {{ score }} / {{ quizQuestions.length }}
+              </span>
+              <button type="button" class="reset-btn" (click)="resetQuiz()">
+                Try Again
+              </button>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+</section>

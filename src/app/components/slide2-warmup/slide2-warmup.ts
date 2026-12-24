@@ -196,7 +196,6 @@ export class Slide2Warmup implements OnDestroy {
     let correctCount = 0;
     const current = this.placements();
 
-    // Animation dyal X / check wahed b wahed b delay 450ms
     for (let i = 0; i < this.pairs.length; i++) {
       if (this.isDestroyed) return;
       const placed = current[i];
