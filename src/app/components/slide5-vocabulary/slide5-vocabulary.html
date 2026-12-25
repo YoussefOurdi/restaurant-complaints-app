@@ -1,0 +1,86 @@
+<section class="slide5-container">
+  <h2 class="slide-title">New Vocabulary 1:</h2>
+
+  <div class="slide5-grid">
+    <aside class="left-panel">
+      <p class="dev-note">
+        Developer note (the vocabulary must have audios and images)
+      </p>
+
+      <button
+        type="button"
+        class="mic-button"
+        [class.is-playing]="playingId() === selectedItem().id"
+        (click)="playAudio(selectedItem())"
+        title="Listen to pronunciation"
+      >
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <rect x="24" y="8" width="16" height="28" rx="8" fill="#d9a441" stroke="#111" stroke-width="2.5" />
+          <path d="M16 28a16 16 0 0 0 32 0" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round" />
+          <line x1="32" y1="44" x2="32" y2="55" stroke="#111" stroke-width="3" stroke-linecap="round" />
+          <line x1="22" y1="55" x2="42" y2="55" stroke="#111" stroke-width="3" stroke-linecap="round" />
+          <path d="M11 21a23 23 0 0 0 0 18M53 21a23 23 0 0 1 0 18" fill="none" stroke="#111" stroke-width="2.5" stroke-linecap="round" />
+        </svg>
+      </button>
+
+      <div class="preview-card">
+        @if (!brokenImages()[selectedItem().id]) {
+          <img
+            [src]="selectedItem().imageUrl"
+            [alt]="selectedItem().term"
+            class="preview-img"
+            (error)="markImageError(selectedItem().id)"
+          />
+        } @else {
+          <div class="img-fallback">{{ selectedItem().term }}</div>
+        }
+
+        <div class="preview-meta">
+          <div class="preview-term">{{ selectedItem().term }}</div>
+          <div class="preview-meaning">{{ selectedItem().meaning }}</div>
+          <button
+            type="button"
+            class="listen-btn"
+            (click)="playAudio(selectedItem())"
+          >
+            {{ playingId() === selectedItem().id ? 'Playing...' : 'Play Audio' }}
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="table-wrapper">
+      <table class="vocab-table">
+        <thead>
+          <tr>
+            <th>• Word / Phrase</th>
+            <th>• Meaning</th>
+            <th class="audio-col">Audio</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of items; track item.id) {
+            <tr
+              [class.active]="selectedItem().id === item.id"
+              (click)="selectItem(item)"
+            >
+              <td class="term-cell">• {{ item.term }}</td>
+              <td>• {{ item.meaning }}</td>
+              <td class="audio-col">
+                <button
+                  type="button"
+                  class="row-audio-btn"
+                  [class.playing]="playingId() === item.id"
+                  (click)="playAudio(item, $event)"
+                  [attr.aria-label]="'Play audio for ' + item.term"
+                >
+                  {{ playingId() === item.id ? '🔊' : '▶' }}
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
