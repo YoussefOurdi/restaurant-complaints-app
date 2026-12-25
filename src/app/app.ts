@@ -4,9 +4,10 @@ import { Slide2Warmup } from './components/slide2-warmup/slide2-warmup';
 import { Slide3VideoQuiz } from './components/slide3-video-quiz/slide3-video-quiz';
 import { Slide4VideoQuiz } from './components/slide4-video-quiz/slide4-video-quiz';
 import { Slide5Vocabulary } from './components/slide5-vocabulary/slide5-vocabulary';
+import { Slide6NewLanguage } from './components/slide6-new-language/slide6-new-language';
 
 @Component({
-  imports: [Slide1Intro, Slide2Warmup,Slide3VideoQuiz, Slide4VideoQuiz, Slide5Vocabulary],
+  imports: [Slide1Intro, Slide2Warmup,Slide3VideoQuiz, Slide4VideoQuiz, Slide5Vocabulary, Slide6NewLanguage],
   selector: 'app-root',
   styleUrl: './app.scss',
   templateUrl: './app.html',

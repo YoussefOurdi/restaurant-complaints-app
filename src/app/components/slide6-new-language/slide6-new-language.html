@@ -1,0 +1,84 @@
+<section class="slide6-container">
+  <div class="slide6-layout">
+    <aside class="left-controls">
+      <h2 class="new-lang-title">New Language:</h2>
+
+      <button
+        type="button"
+        class="mic-btn"
+        [class.playing]="activeAudioKey()?.startsWith('section-')"
+        (click)="playSectionAudio(columns[0])"
+        title="Play selected section audio"
+        aria-label="Play audio"
+      >
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <rect x="24" y="8" width="16" height="28" rx="8" fill="#d9a441" stroke="#111" stroke-width="2.5" />
+          <path d="M16 28a16 16 0 0 0 32 0" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round" />
+          <line x1="32" y1="44" x2="32" y2="55" stroke="#111" stroke-width="3" stroke-linecap="round" />
+          <line x1="22" y1="55" x2="42" y2="55" stroke="#111" stroke-width="3" stroke-linecap="round" />
+          <path d="M11 21a23 23 0 0 0 0 18M53 21a23 23 0 0 1 0 18" fill="none" stroke="#111" stroke-width="2.5" stroke-linecap="round" />
+        </svg>
+      </button>
+
+      <div class="arrow-indicator" aria-hidden="true">➔</div>
+    </aside>
+
+    <div class="poster-card">
+      <header class="poster-header">
+        <div class="header-icons" aria-hidden="true">🍽️</div>
+        <div class="header-titles">
+          <h1>APOLOGIES IN A RESTAURANT</h1>
+          <p>COMPLAINTS &amp; RESOLUTIONS</p>
+        </div>
+        <div class="header-icons" aria-hidden="true">🛎️</div>
+      </header>
+
+      <div class="columns-grid">
+        @for (col of columns; track col.id) {
+          <article
+            class="lang-column"
+            [class.is-selected]="selectedColumnId() === col.id"
+            (click)="selectColumn(col.id)"
+          >
+            <div class="col-banner" [style.background]="col.accentColor">
+              <h3>{{ col.number }} {{ col.title }}</h3>
+              <p>{{ col.subtitle }}</p>
+            </div>
+
+            <div class="scene-box">
+              <div class="speech-bubble">{{ col.comicQuote }}</div>
+              <div class="scene-caption">Waiter &amp; Customer</div>
+              <button
+                type="button"
+                class="mini-audio-btn"
+                (click)="playSectionAudio(col)"
+              >
+                {{ activeAudioKey() === 'section-' + col.id ? 'Stop Audio' : 'Listen Section' }}
+              </button>
+            </div>
+
+            <div class="expressions-box">
+              <h4 [style.color]="col.accentColor">USEFUL EXPRESSIONS</h4>
+              <ul>
+                @for (expr of col.expressions; track $index) {
+                  <li>
+                    <span>• {{ expr }}</span>
+                    <button
+                      type="button"
+                      class="phrase-audio-btn"
+                      [class.active]="activeAudioKey() === col.id + '-' + $index"
+                      (click)="speakText(expr, col.id + '-' + $index, $event)"
+                      [attr.aria-label]="'Listen to ' + expr"
+                    >
+                      {{ activeAudioKey() === col.id + '-' + $index ? '🔊' : '▶' }}
+                    </button>
+                  </li>
+                }
+              </ul>
+            </div>
+          </article>
+        }
+      </div>
+    </div>
+  </div>
+</section>
